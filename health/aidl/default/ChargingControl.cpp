@@ -145,6 +145,14 @@ ndk::ScopedAStatus ChargingControl::getChargingEnabled(bool* _aidl_return) {
 
     content = android::base::Trim(content);
 
+    // Enumerated sysfs attributes such as the power supply class'
+    // charge_behaviour list every choice and bracket the selected one
+    if (auto start = content.find('['); start != std::string::npos) {
+        if (auto end = content.find(']', start); end != std::string::npos) {
+            content = content.substr(start + 1, end - start - 1);
+        }
+    }
+
     if (content == mChargingEnabledNode->value_true) {
         *_aidl_return = true;
     } else if (content == mChargingEnabledNode->value_false) {
